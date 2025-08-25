@@ -130,6 +130,31 @@ export default function Index() {
     };
   }, [selectedProduct]);
 
+  // Listen for admin data updates and refresh modal if open
+  useEffect(() => {
+    const handleAdminDataUpdate = (event: CustomEvent) => {
+      if (selectedProduct && adminData) {
+        // Refresh the selected product with updated popup data
+        const popupData = getProductPopup(selectedProduct);
+        const enhancedProduct = {
+          ...selectedProduct,
+          displayTitle: popupData?.title || selectedProduct.shortName || selectedProduct.name,
+          displayDescription: popupData?.description || selectedProduct.description,
+          promotionalText: popupData?.promotionalText || selectedProduct.promotionalText,
+          walmartLink: popupData?.orderNowLink || selectedProduct.walmartLink,
+          popupData: popupData,
+        };
+        setSelectedProduct(enhancedProduct);
+      }
+    };
+
+    window.addEventListener('adminDataUpdated', handleAdminDataUpdate as EventListener);
+
+    return () => {
+      window.removeEventListener('adminDataUpdated', handleAdminDataUpdate as EventListener);
+    };
+  }, [selectedProduct, adminData]);
+
   // Enhanced TikTok embed initialization with comprehensive error prevention
   useEffect(() => {
     let retryCount = 0;
