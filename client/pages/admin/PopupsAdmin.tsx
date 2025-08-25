@@ -107,7 +107,7 @@ const PopupsAdmin = () => {
           {popup?.image && (
             <div className="mb-4">
               <img
-                src={popup.image}
+                src={`${popup.image}${popup.image.includes('?') ? '&' : '?'}v=${Date.now()}`}
                 alt="Popup"
                 className="w-full h-40 object-contain rounded-lg bg-gray-50 p-2"
               />
