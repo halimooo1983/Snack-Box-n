@@ -111,6 +111,7 @@ export interface AdminData {
       promotionalText: string;
       orderNowLink: string;
       buyButtonText: string;
+      viewDetailsButtonText: string;
       whatsIncluded: Array<{
         icon: string;
         text: string;
@@ -127,6 +128,7 @@ export interface AdminData {
       promotionalText: string;
       orderNowLink: string;
       buyButtonText: string;
+      viewDetailsButtonText: string;
       whatsIncluded: Array<{
         icon: string;
         text: string;
@@ -143,6 +145,7 @@ export interface AdminData {
       promotionalText: string;
       orderNowLink: string;
       buyButtonText: string;
+      viewDetailsButtonText: string;
       whatsIncluded: Array<{
         icon: string;
         text: string;
@@ -159,6 +162,7 @@ export interface AdminData {
       promotionalText: string;
       orderNowLink: string;
       buyButtonText: string;
+      viewDetailsButtonText: string;
       whatsIncluded: Array<{
         icon: string;
         text: string;
