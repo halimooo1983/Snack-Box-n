@@ -420,6 +420,21 @@ const PopupsAdmin = () => {
                           />
                         </FormGroup>
 
+                        <FormGroup
+                          label="View Details Button Text"
+                          description="Text for the view details button in preview modal"
+                        >
+                          <Input
+                            value={popup?.viewDetailsButtonText || ""}
+                            onChange={(e) =>
+                              updatePopup(size as keyof AdminData["popups"], {
+                                viewDetailsButtonText: e.target.value,
+                              })
+                            }
+                            placeholder="View Full Details"
+                          />
+                        </FormGroup>
+
                         {/* Pre-fill from product data */}
                         {product && (
                           <div className="p-3 bg-gray-50 rounded-lg">
