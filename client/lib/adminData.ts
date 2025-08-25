@@ -1,5 +1,6 @@
 // Default data structure for all admin-managed content
 export interface AdminData {
+  lastUpdated?: number;
   seo: {
     metaTitle: string;
     metaDescription: string;
@@ -636,7 +637,7 @@ export const getAdminData = (): AdminData => {
 export const saveAdminData = (data: Partial<AdminData>): void => {
   try {
     const currentData = getAdminData();
-    const updatedData = { ...currentData, ...data };
+    const updatedData = { ...currentData, ...data, lastUpdated: Date.now() };
     localStorage.setItem(ADMIN_DATA_KEY, JSON.stringify(updatedData));
     // Trigger a custom event to notify components of data changes
     window.dispatchEvent(
