@@ -498,6 +498,7 @@ const defaultAdminData: AdminData = {
       orderNowLink:
         "https://www.walmart.com/ip/Gift-a-Snack-35-Count-Snacks-Box-with-Variety-Assortment-of-snack-packs-chips-variety-Crackers-Cookies-Candy/6277108895?classType=VARIANT",
       buyButtonText: "BUY NOW ON WALMART",
+      viewDetailsButtonText: "View Full Details",
       whatsIncluded: [
         { icon: "Package", text: "Premium variety of snacks (35 ct)" },
         { icon: "Gift", text: "Beautiful gift packaging" },
@@ -520,6 +521,7 @@ const defaultAdminData: AdminData = {
       orderNowLink:
         "https://www.walmart.com/ip/Gift-a-Snack-Chip-Variety-Snack-Box-Snack-Pack-Variety-Box-42-Count/5298521902?classType=VARIANT&athbdg=L1600",
       buyButtonText: "BUY NOW ON WALMART",
+      viewDetailsButtonText: "View Full Details",
       whatsIncluded: [
         { icon: "Package", text: "Premium variety of snacks (42 ct)" },
         { icon: "Gift", text: "Beautiful gift packaging" },
@@ -542,6 +544,7 @@ const defaultAdminData: AdminData = {
       orderNowLink:
         "https://www.walmart.com/ip/Gift-a-Snack-52-Count-Snack-Box-with-Variety-Snacks-Chips-Crackers-Cookies-Candy/5915077819?classType=VARIANT&athbdg=L1900",
       buyButtonText: "BUY NOW ON WALMART",
+      viewDetailsButtonText: "View Full Details",
       whatsIncluded: [
         { icon: "Package", text: "Premium variety of snacks (52 ct)" },
         { icon: "Gift", text: "Beautiful gift packaging" },
@@ -565,6 +568,7 @@ const defaultAdminData: AdminData = {
       orderNowLink:
         "https://www.walmart.com/ip/Ultimate-Snack-Box-Variety-Pack-105-Count-by-Gift-A-Snack/14496505954?classType=VARIANT",
       buyButtonText: "BUY NOW ON WALMART",
+      viewDetailsButtonText: "View Full Details",
       whatsIncluded: [
         { icon: "Package", text: "Premium variety of snacks (105 ct)" },
         { icon: "Gift", text: "Beautiful gift packaging" },
