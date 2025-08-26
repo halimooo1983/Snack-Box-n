@@ -1125,7 +1125,7 @@ export default function Index() {
                       {/* Full Image Fill with White Background */}
                       <div className="relative h-[320px] overflow-hidden bg-white p-4">
                         <img
-                          src={`${product.image}&quality=95&format=webp&width=300`}
+                          src={getImageUrl(getProductPopup(product)?.image, product.image).replace('width=400', 'width=300')}
                           alt={`Gift A Snack ${product.size} Premium Snack Box with Chips Crackers Cookies and Candy for Gifts and Care Packages`}
                           className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-700 drop-shadow-xl"
                           loading="lazy"
