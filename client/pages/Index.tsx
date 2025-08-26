@@ -138,9 +138,14 @@ export default function Index() {
         const popupData = getProductPopup(selectedProduct);
         const enhancedProduct = {
           ...selectedProduct,
-          displayTitle: popupData?.title || selectedProduct.shortName || selectedProduct.name,
-          displayDescription: popupData?.description || selectedProduct.description,
-          promotionalText: popupData?.promotionalText || selectedProduct.promotionalText,
+          displayTitle:
+            popupData?.title ||
+            selectedProduct.shortName ||
+            selectedProduct.name,
+          displayDescription:
+            popupData?.description || selectedProduct.description,
+          promotionalText:
+            popupData?.promotionalText || selectedProduct.promotionalText,
           walmartLink: popupData?.orderNowLink || selectedProduct.walmartLink,
           popupData: popupData,
         };
@@ -148,10 +153,16 @@ export default function Index() {
       }
     };
 
-    window.addEventListener('adminDataUpdated', handleAdminDataUpdate as EventListener);
+    window.addEventListener(
+      "adminDataUpdated",
+      handleAdminDataUpdate as EventListener,
+    );
 
     return () => {
-      window.removeEventListener('adminDataUpdated', handleAdminDataUpdate as EventListener);
+      window.removeEventListener(
+        "adminDataUpdated",
+        handleAdminDataUpdate as EventListener,
+      );
     };
   }, [selectedProduct, adminData]);
 
@@ -700,17 +711,20 @@ export default function Index() {
   };
 
   // Helper function to get proper image URL with cache busting
-  const getImageUrl = (popupImage: string | undefined, fallbackImage: string) => {
-    if (popupImage?.startsWith('/uploads/')) {
+  const getImageUrl = (
+    popupImage: string | undefined,
+    fallbackImage: string,
+  ) => {
+    if (popupImage?.startsWith("/uploads/")) {
       // Uploaded image - add cache busting
       return `${popupImage}?v=${adminData?.lastUpdated || Date.now()}`;
-    } else if (popupImage?.startsWith('data:')) {
+    } else if (popupImage?.startsWith("data:")) {
       // Base64 data URL - use as is
       return popupImage;
     } else {
       // External URL - add builder.io params and cache busting
       const imageUrl = popupImage || fallbackImage;
-      return `${imageUrl}&quality=90&format=webp&width=400${adminData?.lastUpdated ? `&v=${adminData.lastUpdated}` : ''}`;
+      return `${imageUrl}&quality=90&format=webp&width=400${adminData?.lastUpdated ? `&v=${adminData.lastUpdated}` : ""}`;
     }
   };
 
@@ -1125,7 +1139,10 @@ export default function Index() {
                       {/* Full Image Fill with White Background */}
                       <div className="relative h-[320px] overflow-hidden bg-white p-4">
                         <img
-                          src={getImageUrl(getProductPopup(product)?.image, product.image).replace('width=400', 'width=300')}
+                          src={getImageUrl(
+                            getProductPopup(product)?.image,
+                            product.image,
+                          ).replace("width=400", "width=300")}
                           alt={`Gift A Snack ${product.size} Premium Snack Box with Chips Crackers Cookies and Candy for Gifts and Care Packages`}
                           className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-700 drop-shadow-xl"
                           loading="lazy"
@@ -1247,7 +1264,10 @@ export default function Index() {
                   {/* Full Image Fill with White Background */}
                   <div className="relative h-[240px] lg:h-[280px] overflow-hidden bg-white p-3 lg:p-4">
                     <img
-                      src={getImageUrl(getProductPopup(product)?.image, product.image).replace('width=400', 'width=320')}
+                      src={getImageUrl(
+                        getProductPopup(product)?.image,
+                        product.image,
+                      ).replace("width=400", "width=320")}
                       alt={`Gift A Snack ${product.size} Premium Snack Box with Chips Crackers Cookies and Candy for Gifts and Care Packages`}
                       className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-700 drop-shadow-xl"
                       loading="lazy"
@@ -1835,7 +1855,10 @@ export default function Index() {
                   <div className="lg:hidden w-full relative p-4 sm:p-6 flex items-center justify-center bg-gray-50">
                     <div className="relative w-full max-w-[280px] sm:max-w-[320px] mx-auto aspect-square">
                       <img
-                        src={getImageUrl(selectedProduct.popupData?.image, selectedProduct.image)}
+                        src={getImageUrl(
+                          selectedProduct.popupData?.image,
+                          selectedProduct.image,
+                        )}
                         alt={`Gift A Snack ${selectedProduct.size} Premium Snack Box with Chips Crackers Cookies and Candy - Detailed Product View`}
                         className="w-full h-full object-contain rounded-2xl shadow-lg bg-white p-2"
                         loading="lazy"
@@ -1877,7 +1900,10 @@ export default function Index() {
                   <div className="hidden lg:flex h-full p-8 items-center justify-center relative">
                     <div className="relative w-full h-full max-w-md mx-auto flex items-center justify-center">
                       <img
-                        src={getImageUrl(selectedProduct.popupData?.image, selectedProduct.image)}
+                        src={getImageUrl(
+                          selectedProduct.popupData?.image,
+                          selectedProduct.image,
+                        )}
                         alt={`Gift A Snack ${selectedProduct.size} Premium Snack Box with Chips Crackers Cookies and Candy - Detailed Product View`}
                         className="max-w-full max-h-full object-contain rounded-2xl shadow-2xl"
                         loading="lazy"
@@ -2017,7 +2043,8 @@ export default function Index() {
                     {/* Product Description */}
                     <div className="mb-6">
                       <h3 className="text-xl font-bold text-gray-900 mb-4">
-                        {selectedProduct.popupData?.aboutSectionTitle || "About this product"}
+                        {selectedProduct.popupData?.aboutSectionTitle ||
+                          "About this product"}
                       </h3>
                       {selectedProduct.bulletPoints ? (
                         <ul className="space-y-4">
@@ -2042,46 +2069,52 @@ export default function Index() {
                     {/* What's Included */}
                     <div className="mb-6">
                       <h3 className="text-xl font-bold text-gray-900 mb-4">
-                        {selectedProduct.popupData?.whatsIncludedTitle || "What's included"}
+                        {selectedProduct.popupData?.whatsIncludedTitle ||
+                          "What's included"}
                       </h3>
                       <div className="grid grid-cols-1 gap-4">
-                        {(selectedProduct.popupData?.whatsIncluded || []).map((item, index) => {
-                          const IconComponent = getIconComponent(item.icon);
-                          return (
-                            <div
-                              key={index}
-                              className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl"
-                            >
-                              <IconComponent className="w-5 h-5 text-green-600" />
-                              <span className="text-base text-gray-700">
-                                {item.text}
-                              </span>
-                            </div>
-                          );
-                        })}
+                        {(selectedProduct.popupData?.whatsIncluded || []).map(
+                          (item, index) => {
+                            const IconComponent = getIconComponent(item.icon);
+                            return (
+                              <div
+                                key={index}
+                                className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl"
+                              >
+                                <IconComponent className="w-5 h-5 text-green-600" />
+                                <span className="text-base text-gray-700">
+                                  {item.text}
+                                </span>
+                              </div>
+                            );
+                          },
+                        )}
                       </div>
                     </div>
 
                     {/* Shipping & Returns */}
                     <div className="mb-8">
                       <h3 className="text-xl font-bold text-gray-900 mb-4">
-                        {selectedProduct.popupData?.shippingReturnsTitle || "Shipping & Returns"}
+                        {selectedProduct.popupData?.shippingReturnsTitle ||
+                          "Shipping & Returns"}
                       </h3>
                       <div className="grid grid-cols-1 gap-3">
-                        {(selectedProduct.popupData?.shippingReturns || []).map((item, index) => {
-                          const IconComponent = getIconComponent(item.icon);
-                          return (
-                            <div
-                              key={index}
-                              className="flex items-center gap-3 p-3 bg-blue-50 rounded-xl"
-                            >
-                              <IconComponent className="w-5 h-5 text-blue-600" />
-                              <span className="text-base text-gray-700">
-                                {item.text}
-                              </span>
-                            </div>
-                          );
-                        })}
+                        {(selectedProduct.popupData?.shippingReturns || []).map(
+                          (item, index) => {
+                            const IconComponent = getIconComponent(item.icon);
+                            return (
+                              <div
+                                key={index}
+                                className="flex items-center gap-3 p-3 bg-blue-50 rounded-xl"
+                              >
+                                <IconComponent className="w-5 h-5 text-blue-600" />
+                                <span className="text-base text-gray-700">
+                                  {item.text}
+                                </span>
+                              </div>
+                            );
+                          },
+                        )}
                       </div>
                     </div>
                   </div>
@@ -2104,7 +2137,6 @@ export default function Index() {
                         {calculatePricing(selectedProduct.price).salePrice}
                       </div>
                     </a>
-
                   </div>
                 </div>
               </div>

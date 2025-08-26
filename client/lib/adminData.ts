@@ -695,23 +695,23 @@ export const uploadImage = async (file: File): Promise<string> => {
   }
 
   const formData = new FormData();
-  formData.append('image', file);
+  formData.append("image", file);
 
   try {
-    const response = await fetch('/api/upload', {
-      method: 'POST',
+    const response = await fetch("/api/upload", {
+      method: "POST",
       body: formData,
     });
 
     if (!response.ok) {
       const errorData = await response.json();
-      throw new Error(errorData.error || 'Upload failed');
+      throw new Error(errorData.error || "Upload failed");
     }
 
     const result = await response.json();
 
     if (!result.success || !result.url) {
-      throw new Error('Upload failed - no URL returned');
+      throw new Error("Upload failed - no URL returned");
     }
 
     // Return the full URL that can be used directly in img src
@@ -720,7 +720,7 @@ export const uploadImage = async (file: File): Promise<string> => {
     if (error instanceof Error) {
       throw error;
     }
-    throw new Error('Network error during upload');
+    throw new Error("Network error during upload");
   }
 };
 

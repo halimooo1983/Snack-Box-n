@@ -14,8 +14,11 @@ export function createServer() {
   app.use(express.urlencoded({ extended: true }));
 
   // Serve static files from public directory (including uploads)
-  app.use('/uploads', express.static(path.join(process.cwd(), 'public', 'uploads')));
-  app.use(express.static(path.join(process.cwd(), 'public')));
+  app.use(
+    "/uploads",
+    express.static(path.join(process.cwd(), "public", "uploads")),
+  );
+  app.use(express.static(path.join(process.cwd(), "public")));
 
   // API routes
   app.get("/api/ping", (_req, res) => {

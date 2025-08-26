@@ -107,11 +107,13 @@ const PopupsAdmin = () => {
           {popup?.image && (
             <div className="mb-4">
               <img
-                src={popup.image.startsWith('/uploads/')
-                  ? `${popup.image}?v=${Date.now()}`
-                  : popup.image.startsWith('data:')
-                    ? popup.image
-                    : `${popup.image}${popup.image.includes('?') ? '&' : '?'}v=${Date.now()}`}
+                src={
+                  popup.image.startsWith("/uploads/")
+                    ? `${popup.image}?v=${Date.now()}`
+                    : popup.image.startsWith("data:")
+                      ? popup.image
+                      : `${popup.image}${popup.image.includes("?") ? "&" : "?"}v=${Date.now()}`
+                }
                 alt="Popup"
                 className="w-full h-40 object-contain rounded-lg bg-gray-50 p-2"
               />
