@@ -2002,7 +2002,7 @@ export default function Index() {
                     {/* Product Description */}
                     <div className="mb-6">
                       <h3 className="text-xl font-bold text-gray-900 mb-4">
-                        About this product
+                        {selectedProduct.popupData?.aboutSectionTitle || "About this product"}
                       </h3>
                       {selectedProduct.bulletPoints ? (
                         <ul className="space-y-4">
@@ -2027,7 +2027,7 @@ export default function Index() {
                     {/* What's Included */}
                     <div className="mb-6">
                       <h3 className="text-xl font-bold text-gray-900 mb-4">
-                        What's included
+                        {selectedProduct.popupData?.whatsIncludedTitle || "What's included"}
                       </h3>
                       <div className="grid grid-cols-1 gap-4">
                         {(
@@ -2066,7 +2066,7 @@ export default function Index() {
                     {/* Shipping & Returns */}
                     <div className="mb-8">
                       <h3 className="text-xl font-bold text-gray-900 mb-4">
-                        Shipping & Returns
+                        {selectedProduct.popupData?.shippingReturnsTitle || "Shipping & Returns"}
                       </h3>
                       <div className="grid grid-cols-1 gap-3">
                         {(
