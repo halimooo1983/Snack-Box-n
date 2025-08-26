@@ -2030,23 +2030,7 @@ export default function Index() {
                         {selectedProduct.popupData?.whatsIncludedTitle || "What's included"}
                       </h3>
                       <div className="grid grid-cols-1 gap-4">
-                        {(
-                          selectedProduct.popupData?.whatsIncluded || [
-                            {
-                              icon: "Package",
-                              text: `Premium variety of snacks (${selectedProduct.size})`,
-                            },
-                            { icon: "Gift", text: "Beautiful gift packaging" },
-                            {
-                              icon: "CheckCircle",
-                              text: "Greeting card included",
-                            },
-                            {
-                              icon: "Truck",
-                              text: "Fast shipping across the US",
-                            },
-                          ]
-                        ).map((item, index) => {
+                        {(selectedProduct.popupData?.whatsIncluded || []).map((item, index) => {
                           const IconComponent = getIconComponent(item.icon);
                           return (
                             <div
@@ -2069,22 +2053,7 @@ export default function Index() {
                         {selectedProduct.popupData?.shippingReturnsTitle || "Shipping & Returns"}
                       </h3>
                       <div className="grid grid-cols-1 gap-3">
-                        {(
-                          selectedProduct.popupData?.shippingReturns || [
-                            {
-                              icon: "CheckCircle",
-                              text: "Free shipping on orders over $35",
-                            },
-                            {
-                              icon: "CheckCircle",
-                              text: "30-day satisfaction guarantee",
-                            },
-                            {
-                              icon: "CheckCircle",
-                              text: "Secure packaging guarantee",
-                            },
-                          ]
-                        ).map((item, index) => {
+                        {(selectedProduct.popupData?.shippingReturns || []).map((item, index) => {
                           const IconComponent = getIconComponent(item.icon);
                           return (
                             <div
