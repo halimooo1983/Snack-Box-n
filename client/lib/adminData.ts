@@ -1,5 +1,6 @@
 // Default data structure for all admin-managed content
 export interface AdminData {
+  lastUpdated?: number;
   seo: {
     metaTitle: string;
     metaDescription: string;
@@ -111,6 +112,10 @@ export interface AdminData {
       promotionalText: string;
       orderNowLink: string;
       buyButtonText: string;
+      viewDetailsButtonText: string;
+      aboutSectionTitle: string;
+      whatsIncludedTitle: string;
+      shippingReturnsTitle: string;
       whatsIncluded: Array<{
         icon: string;
         text: string;
@@ -127,6 +132,10 @@ export interface AdminData {
       promotionalText: string;
       orderNowLink: string;
       buyButtonText: string;
+      viewDetailsButtonText: string;
+      aboutSectionTitle: string;
+      whatsIncludedTitle: string;
+      shippingReturnsTitle: string;
       whatsIncluded: Array<{
         icon: string;
         text: string;
@@ -143,6 +152,10 @@ export interface AdminData {
       promotionalText: string;
       orderNowLink: string;
       buyButtonText: string;
+      viewDetailsButtonText: string;
+      aboutSectionTitle: string;
+      whatsIncludedTitle: string;
+      shippingReturnsTitle: string;
       whatsIncluded: Array<{
         icon: string;
         text: string;
@@ -159,6 +172,10 @@ export interface AdminData {
       promotionalText: string;
       orderNowLink: string;
       buyButtonText: string;
+      viewDetailsButtonText: string;
+      aboutSectionTitle: string;
+      whatsIncludedTitle: string;
+      shippingReturnsTitle: string;
       whatsIncluded: Array<{
         icon: string;
         text: string;
@@ -494,6 +511,10 @@ const defaultAdminData: AdminData = {
       orderNowLink:
         "https://www.walmart.com/ip/Gift-a-Snack-35-Count-Snacks-Box-with-Variety-Assortment-of-snack-packs-chips-variety-Crackers-Cookies-Candy/6277108895?classType=VARIANT",
       buyButtonText: "BUY NOW ON WALMART",
+      viewDetailsButtonText: "View Full Details",
+      aboutSectionTitle: "About this product",
+      whatsIncludedTitle: "What's included",
+      shippingReturnsTitle: "Shipping & Returns",
       whatsIncluded: [
         { icon: "Package", text: "Premium variety of snacks (35 ct)" },
         { icon: "Gift", text: "Beautiful gift packaging" },
@@ -516,6 +537,10 @@ const defaultAdminData: AdminData = {
       orderNowLink:
         "https://www.walmart.com/ip/Gift-a-Snack-Chip-Variety-Snack-Box-Snack-Pack-Variety-Box-42-Count/5298521902?classType=VARIANT&athbdg=L1600",
       buyButtonText: "BUY NOW ON WALMART",
+      viewDetailsButtonText: "View Full Details",
+      aboutSectionTitle: "About this product",
+      whatsIncludedTitle: "What's included",
+      shippingReturnsTitle: "Shipping & Returns",
       whatsIncluded: [
         { icon: "Package", text: "Premium variety of snacks (42 ct)" },
         { icon: "Gift", text: "Beautiful gift packaging" },
@@ -538,6 +563,10 @@ const defaultAdminData: AdminData = {
       orderNowLink:
         "https://www.walmart.com/ip/Gift-a-Snack-52-Count-Snack-Box-with-Variety-Snacks-Chips-Crackers-Cookies-Candy/5915077819?classType=VARIANT&athbdg=L1900",
       buyButtonText: "BUY NOW ON WALMART",
+      viewDetailsButtonText: "View Full Details",
+      aboutSectionTitle: "About this product",
+      whatsIncludedTitle: "What's included",
+      shippingReturnsTitle: "Shipping & Returns",
       whatsIncluded: [
         { icon: "Package", text: "Premium variety of snacks (52 ct)" },
         { icon: "Gift", text: "Beautiful gift packaging" },
@@ -561,6 +590,10 @@ const defaultAdminData: AdminData = {
       orderNowLink:
         "https://www.walmart.com/ip/Ultimate-Snack-Box-Variety-Pack-105-Count-by-Gift-A-Snack/14496505954?classType=VARIANT",
       buyButtonText: "BUY NOW ON WALMART",
+      viewDetailsButtonText: "View Full Details",
+      aboutSectionTitle: "About this product",
+      whatsIncludedTitle: "What's included",
+      shippingReturnsTitle: "Shipping & Returns",
       whatsIncluded: [
         { icon: "Package", text: "Premium variety of snacks (105 ct)" },
         { icon: "Gift", text: "Beautiful gift packaging" },
@@ -628,7 +661,7 @@ export const getAdminData = (): AdminData => {
 export const saveAdminData = (data: Partial<AdminData>): void => {
   try {
     const currentData = getAdminData();
-    const updatedData = { ...currentData, ...data };
+    const updatedData = { ...currentData, ...data, lastUpdated: Date.now() };
     localStorage.setItem(ADMIN_DATA_KEY, JSON.stringify(updatedData));
     // Trigger a custom event to notify components of data changes
     window.dispatchEvent(
@@ -650,28 +683,45 @@ export const resetAdminData = (): void => {
   }
 };
 
-// Utility function to upload and store images as data URLs temporarily
-export const uploadImage = (file: File): Promise<string> => {
-  return new Promise((resolve, reject) => {
-    if (!file.type.startsWith("image/")) {
-      reject(new Error("File must be an image"));
-      return;
+// Utility function to upload images to server and get public URL
+export const uploadImage = async (file: File): Promise<string> => {
+  if (!file.type.startsWith("image/")) {
+    throw new Error("File must be an image");
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    // 5MB limit
+    throw new Error("File size must be less than 5MB");
+  }
+
+  const formData = new FormData();
+  formData.append("image", file);
+
+  try {
+    const response = await fetch("/api/upload", {
+      method: "POST",
+      body: formData,
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.error || "Upload failed");
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-      // 5MB limit
-      reject(new Error("File size must be less than 5MB"));
-      return;
+    const result = await response.json();
+
+    if (!result.success || !result.url) {
+      throw new Error("Upload failed - no URL returned");
     }
 
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const result = e.target?.result as string;
-      resolve(result);
-    };
-    reader.onerror = () => reject(new Error("Failed to read file"));
-    reader.readAsDataURL(file);
-  });
+    // Return the full URL that can be used directly in img src
+    return result.url;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error("Network error during upload");
+  }
 };
 
 // Utility to generate unique IDs

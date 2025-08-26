@@ -107,7 +107,13 @@ const PopupsAdmin = () => {
           {popup?.image && (
             <div className="mb-4">
               <img
-                src={popup.image}
+                src={
+                  popup.image.startsWith("/uploads/")
+                    ? `${popup.image}?v=${Date.now()}`
+                    : popup.image.startsWith("data:")
+                      ? popup.image
+                      : `${popup.image}${popup.image.includes("?") ? "&" : "?"}v=${Date.now()}`
+                }
                 alt="Popup"
                 className="w-full h-40 object-contain rounded-lg bg-gray-50 p-2"
               />
@@ -417,6 +423,66 @@ const PopupsAdmin = () => {
                               })
                             }
                             placeholder="BUY NOW ON WALMART"
+                          />
+                        </FormGroup>
+
+                        <FormGroup
+                          label="View Details Button Text"
+                          description="Text for the view details button in preview modal"
+                        >
+                          <Input
+                            value={popup?.viewDetailsButtonText || ""}
+                            onChange={(e) =>
+                              updatePopup(size as keyof AdminData["popups"], {
+                                viewDetailsButtonText: e.target.value,
+                              })
+                            }
+                            placeholder="View Full Details"
+                          />
+                        </FormGroup>
+
+                        <FormGroup
+                          label="About Section Title"
+                          description="Title for the product description section"
+                        >
+                          <Input
+                            value={popup?.aboutSectionTitle || ""}
+                            onChange={(e) =>
+                              updatePopup(size as keyof AdminData["popups"], {
+                                aboutSectionTitle: e.target.value,
+                              })
+                            }
+                            placeholder="About this product"
+                          />
+                        </FormGroup>
+
+                        <FormGroup
+                          label="What's Included Title"
+                          description="Title for the what's included section"
+                        >
+                          <Input
+                            value={popup?.whatsIncludedTitle || ""}
+                            onChange={(e) =>
+                              updatePopup(size as keyof AdminData["popups"], {
+                                whatsIncludedTitle: e.target.value,
+                              })
+                            }
+                            placeholder="What's included"
+                          />
+                        </FormGroup>
+
+                        <FormGroup
+                          label="Shipping & Returns Title"
+                          description="Title for the shipping and returns section"
+                        >
+                          <Input
+                            value={popup?.shippingReturnsTitle || ""}
+                            onChange={(e) =>
+                              updatePopup(size as keyof AdminData["popups"], {
+                                shippingReturnsTitle: e.target.value,
+                              })
+                            }
+                            placeholder="Shipping & Returns"
                           />
                         </FormGroup>
 

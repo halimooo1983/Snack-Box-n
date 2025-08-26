@@ -130,6 +130,42 @@ export default function Index() {
     };
   }, [selectedProduct]);
 
+  // Listen for admin data updates and refresh modal if open
+  useEffect(() => {
+    const handleAdminDataUpdate = (event: CustomEvent) => {
+      if (selectedProduct && adminData) {
+        // Refresh the selected product with updated popup data
+        const popupData = getProductPopup(selectedProduct);
+        const enhancedProduct = {
+          ...selectedProduct,
+          displayTitle:
+            popupData?.title ||
+            selectedProduct.shortName ||
+            selectedProduct.name,
+          displayDescription:
+            popupData?.description || selectedProduct.description,
+          promotionalText:
+            popupData?.promotionalText || selectedProduct.promotionalText,
+          walmartLink: popupData?.orderNowLink || selectedProduct.walmartLink,
+          popupData: popupData,
+        };
+        setSelectedProduct(enhancedProduct);
+      }
+    };
+
+    window.addEventListener(
+      "adminDataUpdated",
+      handleAdminDataUpdate as EventListener,
+    );
+
+    return () => {
+      window.removeEventListener(
+        "adminDataUpdated",
+        handleAdminDataUpdate as EventListener,
+      );
+    };
+  }, [selectedProduct, adminData]);
+
   // Enhanced TikTok embed initialization with comprehensive error prevention
   useEffect(() => {
     let retryCount = 0;
@@ -674,6 +710,24 @@ export default function Index() {
     return adminData?.popups?.[sizeNumber as keyof typeof adminData.popups];
   };
 
+  // Helper function to get proper image URL with cache busting
+  const getImageUrl = (
+    popupImage: string | undefined,
+    fallbackImage: string,
+  ) => {
+    if (popupImage?.startsWith("/uploads/")) {
+      // Uploaded image - add cache busting
+      return `${popupImage}?v=${adminData?.lastUpdated || Date.now()}`;
+    } else if (popupImage?.startsWith("data:")) {
+      // Base64 data URL - use as is
+      return popupImage;
+    } else {
+      // External URL - add builder.io params and cache busting
+      const imageUrl = popupImage || fallbackImage;
+      return `${imageUrl}&quality=90&format=webp&width=400${adminData?.lastUpdated ? `&v=${adminData.lastUpdated}` : ""}`;
+    }
+  };
+
   // Handle product card click - directly open full modal with popup data integrated
   const handleProductClick = (product: any) => {
     const popupData = getProductPopup(product);
@@ -1085,7 +1139,10 @@ export default function Index() {
                       {/* Full Image Fill with White Background */}
                       <div className="relative h-[320px] overflow-hidden bg-white p-4">
                         <img
-                          src={`${product.image}&quality=95&format=webp&width=300`}
+                          src={getImageUrl(
+                            getProductPopup(product)?.image,
+                            product.image,
+                          ).replace("width=400", "width=300")}
                           alt={`Gift A Snack ${product.size} Premium Snack Box with Chips Crackers Cookies and Candy for Gifts and Care Packages`}
                           className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-700 drop-shadow-xl"
                           loading="lazy"
@@ -1102,7 +1159,7 @@ export default function Index() {
                         {/* Popular Badge */}
                         {index === 1 && (
                           <div className="absolute top-3 right-3 bg-gradient-to-r from-orange-500 to-orange-600 text-white px-3 py-1.5 rounded-xl text-sm font-bold shadow-xl">
-                            �� Popular
+                            ��� Popular
                           </div>
                         )}
 
@@ -1207,7 +1264,10 @@ export default function Index() {
                   {/* Full Image Fill with White Background */}
                   <div className="relative h-[240px] lg:h-[280px] overflow-hidden bg-white p-3 lg:p-4">
                     <img
-                      src={`${product.image}&quality=95&format=webp&width=320`}
+                      src={getImageUrl(
+                        getProductPopup(product)?.image,
+                        product.image,
+                      ).replace("width=400", "width=320")}
                       alt={`Gift A Snack ${product.size} Premium Snack Box with Chips Crackers Cookies and Candy for Gifts and Care Packages`}
                       className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-700 drop-shadow-xl"
                       loading="lazy"
@@ -1795,7 +1855,10 @@ export default function Index() {
                   <div className="lg:hidden w-full relative p-4 sm:p-6 flex items-center justify-center bg-gray-50">
                     <div className="relative w-full max-w-[280px] sm:max-w-[320px] mx-auto aspect-square">
                       <img
-                        src={`${selectedProduct.popupData?.image || selectedProduct.image}&quality=90&format=webp&width=400`}
+                        src={getImageUrl(
+                          selectedProduct.popupData?.image,
+                          selectedProduct.image,
+                        )}
                         alt={`Gift A Snack ${selectedProduct.size} Premium Snack Box with Chips Crackers Cookies and Candy - Detailed Product View`}
                         className="w-full h-full object-contain rounded-2xl shadow-lg bg-white p-2"
                         loading="lazy"
@@ -1837,7 +1900,10 @@ export default function Index() {
                   <div className="hidden lg:flex h-full p-8 items-center justify-center relative">
                     <div className="relative w-full h-full max-w-md mx-auto flex items-center justify-center">
                       <img
-                        src={`${selectedProduct.popupData?.image || selectedProduct.image}&quality=90&format=webp&width=400`}
+                        src={getImageUrl(
+                          selectedProduct.popupData?.image,
+                          selectedProduct.image,
+                        )}
                         alt={`Gift A Snack ${selectedProduct.size} Premium Snack Box with Chips Crackers Cookies and Candy - Detailed Product View`}
                         className="max-w-full max-h-full object-contain rounded-2xl shadow-2xl"
                         loading="lazy"
@@ -1977,7 +2043,8 @@ export default function Index() {
                     {/* Product Description */}
                     <div className="mb-6">
                       <h3 className="text-xl font-bold text-gray-900 mb-4">
-                        About this product
+                        {selectedProduct.popupData?.aboutSectionTitle ||
+                          "About this product"}
                       </h3>
                       {selectedProduct.bulletPoints ? (
                         <ul className="space-y-4">
@@ -2002,77 +2069,52 @@ export default function Index() {
                     {/* What's Included */}
                     <div className="mb-6">
                       <h3 className="text-xl font-bold text-gray-900 mb-4">
-                        What's included
+                        {selectedProduct.popupData?.whatsIncludedTitle ||
+                          "What's included"}
                       </h3>
                       <div className="grid grid-cols-1 gap-4">
-                        {(
-                          selectedProduct.popupData?.whatsIncluded || [
-                            {
-                              icon: "Package",
-                              text: `Premium variety of snacks (${selectedProduct.size})`,
-                            },
-                            { icon: "Gift", text: "Beautiful gift packaging" },
-                            {
-                              icon: "CheckCircle",
-                              text: "Greeting card included",
-                            },
-                            {
-                              icon: "Truck",
-                              text: "Fast shipping across the US",
-                            },
-                          ]
-                        ).map((item, index) => {
-                          const IconComponent = getIconComponent(item.icon);
-                          return (
-                            <div
-                              key={index}
-                              className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl"
-                            >
-                              <IconComponent className="w-5 h-5 text-green-600" />
-                              <span className="text-base text-gray-700">
-                                {item.text}
-                              </span>
-                            </div>
-                          );
-                        })}
+                        {(selectedProduct.popupData?.whatsIncluded || []).map(
+                          (item, index) => {
+                            const IconComponent = getIconComponent(item.icon);
+                            return (
+                              <div
+                                key={index}
+                                className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl"
+                              >
+                                <IconComponent className="w-5 h-5 text-green-600" />
+                                <span className="text-base text-gray-700">
+                                  {item.text}
+                                </span>
+                              </div>
+                            );
+                          },
+                        )}
                       </div>
                     </div>
 
                     {/* Shipping & Returns */}
                     <div className="mb-8">
                       <h3 className="text-xl font-bold text-gray-900 mb-4">
-                        Shipping & Returns
+                        {selectedProduct.popupData?.shippingReturnsTitle ||
+                          "Shipping & Returns"}
                       </h3>
                       <div className="grid grid-cols-1 gap-3">
-                        {(
-                          selectedProduct.popupData?.shippingReturns || [
-                            {
-                              icon: "CheckCircle",
-                              text: "Free shipping on orders over $35",
-                            },
-                            {
-                              icon: "CheckCircle",
-                              text: "30-day satisfaction guarantee",
-                            },
-                            {
-                              icon: "CheckCircle",
-                              text: "Secure packaging guarantee",
-                            },
-                          ]
-                        ).map((item, index) => {
-                          const IconComponent = getIconComponent(item.icon);
-                          return (
-                            <div
-                              key={index}
-                              className="flex items-center gap-3 p-3 bg-blue-50 rounded-xl"
-                            >
-                              <IconComponent className="w-5 h-5 text-blue-600" />
-                              <span className="text-base text-gray-700">
-                                {item.text}
-                              </span>
-                            </div>
-                          );
-                        })}
+                        {(selectedProduct.popupData?.shippingReturns || []).map(
+                          (item, index) => {
+                            const IconComponent = getIconComponent(item.icon);
+                            return (
+                              <div
+                                key={index}
+                                className="flex items-center gap-3 p-3 bg-blue-50 rounded-xl"
+                              >
+                                <IconComponent className="w-5 h-5 text-blue-600" />
+                                <span className="text-base text-gray-700">
+                                  {item.text}
+                                </span>
+                              </div>
+                            );
+                          },
+                        )}
                       </div>
                     </div>
                   </div>
@@ -2088,33 +2130,13 @@ export default function Index() {
                       <ShoppingCart className="w-5 h-5 sm:w-6 sm:h-6" />
                       <div className="flex flex-col">
                         <span className="font-black text-sm sm:text-base">
-                          {selectedProduct.popupData?.buyButtonText ||
-                            "BUY NOW ON WALMART"}
+                          {selectedProduct.popupData?.buyButtonText || ""}
                         </span>
                       </div>
                       <div className="bg-yellow-400 text-blue-800 px-2 py-1 sm:px-3 sm:py-1.5 rounded-full text-sm sm:text-base font-black">
                         {calculatePricing(selectedProduct.price).salePrice}
                       </div>
                     </a>
-
-                    {/* Mobile-Optimized Trust indicators */}
-                    <div className="flex items-center justify-center gap-2 sm:gap-3 lg:gap-6 mt-2 sm:mt-3 text-xs sm:text-sm lg:text-sm text-gray-600">
-                      <div className="flex items-center gap-1">
-                        <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4 text-green-600" />
-                        <span className="hidden sm:inline">Fast Shipping</span>
-                        <span className="sm:hidden text-xs">Shipping</span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4 text-green-600" />
-                        <span className="hidden sm:inline">Secure Payment</span>
-                        <span className="sm:hidden text-xs">Secure</span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4 text-green-600" />
-                        <span className="hidden sm:inline">Easy Returns</span>
-                        <span className="sm:hidden text-xs">Returns</span>
-                      </div>
-                    </div>
                   </div>
                 </div>
               </div>

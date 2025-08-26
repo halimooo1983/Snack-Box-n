@@ -25,10 +25,9 @@ const AdminDashboard = () => {
       const adminData = getAdminData();
       setData(adminData);
 
-      // Check localStorage for last modified time
-      const lastMod = localStorage.getItem("gift-a-snack-admin-data-modified");
-      if (lastMod) {
-        setLastModified(new Date(lastMod).toLocaleString());
+      // Use adminData.lastUpdated timestamp instead of separate localStorage entry
+      if (adminData.lastUpdated) {
+        setLastModified(new Date(adminData.lastUpdated).toLocaleString());
       }
     };
 
@@ -37,10 +36,6 @@ const AdminDashboard = () => {
     // Listen for data updates
     const handleDataUpdate = () => {
       loadData();
-      localStorage.setItem(
-        "gift-a-snack-admin-data-modified",
-        Date.now().toString(),
-      );
     };
 
     window.addEventListener("adminDataUpdated", handleDataUpdate);
