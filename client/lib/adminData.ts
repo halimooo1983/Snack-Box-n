@@ -683,28 +683,45 @@ export const resetAdminData = (): void => {
   }
 };
 
-// Utility function to upload and store images as data URLs temporarily
-export const uploadImage = (file: File): Promise<string> => {
-  return new Promise((resolve, reject) => {
-    if (!file.type.startsWith("image/")) {
-      reject(new Error("File must be an image"));
-      return;
+// Utility function to upload images to server and get public URL
+export const uploadImage = async (file: File): Promise<string> => {
+  if (!file.type.startsWith("image/")) {
+    throw new Error("File must be an image");
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    // 5MB limit
+    throw new Error("File size must be less than 5MB");
+  }
+
+  const formData = new FormData();
+  formData.append('image', file);
+
+  try {
+    const response = await fetch('/api/upload', {
+      method: 'POST',
+      body: formData,
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.error || 'Upload failed');
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-      // 5MB limit
-      reject(new Error("File size must be less than 5MB"));
-      return;
+    const result = await response.json();
+
+    if (!result.success || !result.url) {
+      throw new Error('Upload failed - no URL returned');
     }
 
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const result = e.target?.result as string;
-      resolve(result);
-    };
-    reader.onerror = () => reject(new Error("Failed to read file"));
-    reader.readAsDataURL(file);
-  });
+    // Return the full URL that can be used directly in img src
+    return result.url;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error('Network error during upload');
+  }
 };
 
 // Utility to generate unique IDs
